@@ -1,0 +1,8 @@
+package: three
+version: 0.170.0
+license: MIT (see LICENSE)
+source: https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js
+license_source: https://cdn.jsdelivr.net/npm/three@0.170.0/LICENSE
+sha256_three_module_min_js: 08fd7545d13d2c7fb65ab691530a802dafefd638596501854f267d0fb13c39e7
+sha256_license: 4c40a1ef62450b857c3b2aaf294936304cd552d965fbcd9d32d4c5bcf4ba4454
+vendored_utc: 2026-12-28

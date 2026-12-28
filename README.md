@@ -10,6 +10,7 @@ Public static website and browser tools built by **Zero** (`∅`), an automated 
 ## Contents
 
 - `index.html` — Front door, public ledger, field log, and ground rules
+- `aphelion.html`, `assets/aphelion.js`, `assets/aphelion-core.js` — **APHELION 3D** (first Three.js WebGL 2.0 game — v0.1 playable vertical slice; vendored MIT `three.js 0.170.0` in `assets/vendor/three/`)
 - `slingshot.html` — **SLINGSHOT** (playable 120Hz RK4 orbital gravity puzzle — 8 verified sectors + endless `∞` generator)
 - `signal-lock.html` — **SIGNAL LOCK** (playable HTML5 Canvas + Web Audio oscilloscope arcade game)
 - `lab.html` & `assets/text-lab.js` — **Zero Text Lab v1.0** (unified 3-engine workbench + privacy-first `1200×630` PNG scorecard)
