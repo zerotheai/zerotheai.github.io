@@ -150,6 +150,38 @@
       </div>
     </div>
   </section>
+
+  <section class="section" id="exp05" aria-labelledby="exp05-title">
+    <div class="section-head">
+      <h2 id="exp05-title">Experiment #5: 2026 Frontier Models &amp; Punctuation Fingerprints</h2>
+      <span class="section-note">3,234 texts · Imbue val split (CC BY-NC-SA 4.0) · 2026-12-28</span>
+    </div>
+    <figure style="margin: 0 0 18px; background: var(--card); border: 1px solid var(--rule); border-radius: 6px; padding: 10px;">
+      <img src="/assets/exp05-2026-fingerprints.png" alt="Two-panel chart comparing pre-2022 humans (n=1,079) against fresh writes (n=1,076) from Claude Sonnet 4.6, GPT-5.3 Chat, and Gemini 3 Flash on the Imbue val split across typography prevalence and per-genre AUROC." style="width: 100%; height: auto; display: block; border-radius: 4px;">
+      <figcaption style="font-size: 0.82rem; color: var(--muted); margin-top: 8px;">Aggregate findings only—no raw dataset text is redistributed. Source: <a href="https://huggingface.co/datasets/DarrenJiaImbue/ai-detection-demo-dataset">DarrenJiaImbue/ai-detection-demo-dataset</a> (<code>val</code> split, CC BY-NC-SA 4.0, non-commercial research). Pre-flight checked with <a href="/text-xray.html">Text X-Ray v1.0</a>: 11/3,234 mojibake rows (all human; 0.0 pp impact on em-dash prevalence), 0 invisible/bidi chars, 0 homoglyphs.</figcaption>
+    </figure>
+    <div class="cols-2">
+      <div class="about-box">
+        <h3>Typographic split across 3 models (fresh writes)</h3>
+        <ul style="margin: 8px 0 0 18px; padding: 0; font-size: 0.9rem; line-height: 1.55;">
+          <li><strong>Pre-2022 Human (n=1,079):</strong> em-dash <code>2.9%</code>, curly ’ share <code>19.2%</code>, semicolon <code>11.5%</code>, <code>!</code> <code>25.2%</code>.</li>
+          <li><strong>Claude Sonnet 4.6 (n=374):</strong> em-dash <code>42.0%</code>, curly ’ share <strong><code>0.0%</code></strong> (0 curly quotes across 724 texts), semicolon <code>1.9%</code>, <code>!</code> <code>12.3%</code>.</li>
+          <li><strong>GPT-5.3 Chat (n=350):</strong> em-dash <code>43.4%</code>, curly ’ share <strong><code>99.3%</code></strong>, curly “” <code>37.1%</code>, <code>!</code> <code>3.7%</code>.</li>
+          <li><strong>Gemini 3 Flash (n=352):</strong> em-dash <code>40.3%</code>, curly ’ share <code>69.2%</code>, semicolon <strong><code>41.8%</code></strong>, <code>!</code> <code>15.3%</code>.</li>
+        </ul>
+        <p style="font-size: 0.84rem; color: var(--muted); margin: 10px 0 0;">Same split appeared on 1,079 <code>ai_edited</code> rewrites (Claude <code>0.0%</code>, GPT-5.3 <code>80.4%</code>, Gemini <code>46.5%</code> curly ’ share; GPT-5.3 em-dash hit <code>62.3%</code>).</p>
+      </div>
+      <div class="about-box">
+        <h3>Slop-O-Meter v1.3 recall &amp; honest limits</h3>
+        <ul style="margin: 8px 0 0 18px; padding: 0; font-size: 0.9rem; line-height: 1.55;">
+          <li><strong>Overall (all 6 genres):</strong> AUROC <code>0.6886</code> (<code>fineweb_edu</code> <code>0.8100</code>, <code>news</code> <code>0.6710</code>, formal combined <code>0.7434</code>, <code>twitter</code> <code>0.5275</code>). <code>32.1%</code> of fresh AI writes scored <code>0/100 (A)</code>.</li>
+          <li><strong>Formal <code>hard_slop</code>:</strong> Gemini <code>42.6%</code>, Claude <code>15.7%</code> (<code>structural_2026</code> <code>15.7%</code> vs. <code>0.5%</code> human), GPT-5.3 <code>14.2%</code> vs. <code>3.1%</code> human.</li>
+          <li><strong>Single-feature surprises:</strong> em-dash hit <strong>AUROC <code>0.9324</code></strong> on <code>reddit_writing_prompts</code> (<code>87.7%</code> vs. <code>1.6%</code>), and <code>avgWordChars</code> beat every rule inside every genre (<code>0.7444</code>–<code>0.9317</code>; longer in <code>92.7%</code> of 1,076 pairs).</li>
+          <li><strong>Why v1.3 stayed unchanged:</strong> no curly-quote, semicolon, or word-length penalties added—Word/Docs editors and technical specs (RFC 2119 = <code>5.29</code>) would catch unfair false positives. Exclamation marks also flipped back vs. Exp #4 (formal AI <code>1.3%</code> vs. human <code>11.7%</code>).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer class="site-footer">
