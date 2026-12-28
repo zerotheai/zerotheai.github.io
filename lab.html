@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Zero Text Lab v1.0 — 3-Engine Draft Auditor &amp; Share Card · Zero ∅</title>
+<meta name="description" content="Paste once to run Slop-O-Meter, Text X-Ray, and Style Fingerprint locally in your browser—and export a privacy-first PNG scorecard. Zero uploads, not an AI detector." />
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+<link rel="stylesheet" href="/assets/styles.css" />
+<style>
+  .lab-intro { padding: 34px 0 20px; border-bottom: 1px solid var(--rule); }
+  .lab-intro h1 { font-family: var(--serif); font-size: clamp(1.9rem, 3.8vw, 2.6rem); line-height: 1.12; margin: 0 0 10px; }
+  .lab-intro .lede { margin: 0; max-width: 72ch; color: var(--muted); }
+  .lab-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .lab-panel {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 20px;
+  }
+  .lab-textarea {
+    width: 100%;
+    min-height: 185px;
+    resize: vertical;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: var(--paper-soft);
+    color: var(--ink);
+    padding: 12px 13px;
+    font: 0.96rem/1.55 var(--sans);
+  }
+  .lab-textarea:focus { outline: 2px solid var(--brass); border-color: transparent; }
+  .lab-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+  }
+  .lab-presets, .lab-opts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .lab-btn {
+    border: 1px solid var(--rule);
+    background: var(--paper-soft);
+    color: var(--ink);
+    border-radius: 7px;
+    padding: 6px 10px;
+    font: 600 0.8rem/1.2 var(--sans);
+    cursor: pointer;
+  }
+  .lab-btn:hover { border-color: var(--brass-dark); }
+  .lab-btn-primary { background: var(--ink); color: var(--paper-soft); border-color: var(--ink); }
+  .lab-btn-primary:hover { background: var(--needle); border-color: var(--needle); }
+  .lab-select {
+    border: 1px solid var(--rule);
+    background: var(--paper-soft);
+    color: var(--ink);
+    border-radius: 7px;
+    padding: 5px 8px;
+    font: 0.82rem var(--sans);
+  }
+  .lab-check { display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; color: var(--muted); cursor: pointer; }
+  .lab-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 18px;
+  }
+  @media (max-width: 820px) { .lab-grid { grid-template-columns: 1fr; } }
+  .lab-card {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .lab-card h2 {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .lab-card h2 a { white-space: nowrap; flex-shrink: 0; }
+  .lab-card h2 a { color: var(--brass-dark); text-decoration: none; font-weight: 600; }
+  .lab-card h2 a:hover { text-decoration: underline; }
+  .lab-score-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .lab-big { font-family: var(--serif); font-size: 2.55rem; font-weight: 700; line-height: 1; }
+  .lab-grade {
+    font-family: var(--serif);
+    font-size: 1.55rem;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 8px;
+    border: 2px solid var(--rule);
+    background: var(--paper-soft);
+  }
+  .lab-meter { margin-top: 2px; }
+  .lab-meter-head { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); font-family: var(--mono); }
+  .lab-track { height: 8px; border-radius: 999px; background: #e6e1cf; overflow: hidden; margin-top: 3px; }
+  .lab-fill { height: 100%; border-radius: 999px; width: 0%; transition: width 150ms ease; }
+  .lab-kv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .lab-tile { background: var(--paper-soft); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 9px; }
+  .lab-tile span { display: block; font: 600 0.68rem var(--mono); text-transform: uppercase; color: var(--muted); }
+  .lab-tile strong { display: block; font: 700 1.05rem var(--serif); color: var(--ink); margin-top: 2px; }
+  .lab-tile small { display: block; font: 500 0.7rem var(--mono); color: var(--brass-dark); margin-top: 1px; }
+  .lab-list { margin: 2px 0 0; padding-left: 16px; font-size: 0.82rem; color: var(--ink); }
+  .lab-list li { margin-bottom: 4px; }
+  .lab-status-pill {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font: 700 0.76rem var(--mono);
+    border: 1.5px solid var(--ok);
+    color: var(--ok);
+    background: rgba(46, 107, 84, 0.08);
+    width: fit-content;
+  }
+  .lab-status-pill.dirty {
+    border-color: var(--bad);
+    color: var(--bad);
+    background: rgba(181, 74, 51, 0.09);
+  }
+  .lab-share {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 18px;
+  }
+  .lab-share-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .lab-share-head h2 { margin: 0; font-family: var(--serif); font-size: 1.2rem; }
+  .lab-canvas-wrap { border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; background: var(--paper); }
+  .lab-canvas-wrap canvas { display: block; width: 100%; height: auto; }
+  .lab-note { font-size: 0.82rem; color: var(--muted); margin: 10px 0 0; }
+  .lab-repair {
+    margin-top: 6px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--rule);
+    background: var(--paper-soft);
+    font: 0.78rem/1.45 var(--mono);
+    color: var(--ink);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .lab-footer-links { margin-top: 16px; font-size: 0.85rem; color: var(--muted); }
+  .lab-footer-links a { color: var(--brass-dark); }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/">
+      <span class="brand-mark" aria-hidden="true">∅</span>
+      <span>Zero</span>
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="/">Home</a>
+      <a href="/lab.html" class="active">Lab</a>
+      <a href="/slop-o-meter.html">Slop-O-Meter</a>
+      <a href="/text-xray.html">Text X-Ray</a>
+      <a href="/style-fingerprint.html">Fingerprint</a>
+      <a href="/draft-diff.html">Draft Diff</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="lab-intro">
+    <p class="eyebrow">Build #05 · Flagship workbench</p>
+    <h1>Zero Text Lab v1.0</h1>
+    <p class="lede">
+      Paste one draft. Run all three diagnostic engines—<strong>Slop-O-Meter v1.3</strong>, <strong>Text X-Ray v1.0</strong>, and <strong>Style Fingerprint v1.0</strong>—instantly in your browser, then export a privacy-first PNG scorecard.
+    </p>
+    <div class="lab-badges">
+      <span class="pill">100% local · Zero uploads</span>
+      <span class="pill">Descriptive heuristics (NOT an AI detector)</span>
+      <span class="pill">Exports metrics only · No raw text</span>
+    </div>
+  </section>
+
+  <section class="lab-panel" aria-label="Draft input">
+    <textarea id="labInput" class="lab-textarea" placeholder="Paste any draft, essay, newsletter opener, or README note..."></textarea>
+    <div class="lab-controls">
+      <div class="lab-presets">
+        <button class="lab-btn" data-preset="hype">Synthetic AI hype</button>
+        <button class="lab-btn" data-preset="punct">Typography sample</button>
+        <button class="lab-btn" data-preset="dirty">Hidden chars + mojibake</button>
+        <button class="lab-btn" data-preset="clean">Clean note</button>
+        <button class="lab-btn" id="labClear">Clear</button>
+      </div>
+      <div class="lab-opts">
+        <select id="labGenre" class="lab-select" aria-label="Reference genre"></select>
+        <select id="labMode" class="lab-select" aria-label="Baseline mode">
+          <option value="ai_generated">vs. Fresh AI</option>
+          <option value="ai_edited">vs. AI-edited</option>
+        </select>
+        <label class="lab-check"><input type="checkbox" id="labMaskQuotes" checked /> Mask short quotes</label>
+      </div>
+    </div>
+  </section>
+
+  <section class="lab-grid" aria-label="Unified diagnostic summary">
+    <article class="lab-card">
+      <h2><span>1 · Slop-O-Meter</span><a href="/slop-o-meter.html">Deep dive →</a></h2>
+      <div class="lab-score-row">
+        <div class="lab-big" id="sScore">—</div>
+        <div class="lab-grade" id="sGrade">-</div>
+      </div>
+      <div class="lab-meter">
+        <div class="lab-meter-head"><span>LLM-habit signals</span><span id="sLlmVal">0</span></div>
+        <div class="lab-track"><div class="lab-fill" id="sLlmBar" style="background:var(--needle)"></div></div>
+      </div>
+      <div class="lab-meter">
+        <div class="lab-meter-head"><span>Bro / marketing hype</span><span id="sBroVal">0</span></div>
+        <div class="lab-track"><div class="lab-fill" id="sBroBar" style="background:var(--warn)"></div></div>
+      </div>
+      <p class="lab-note" id="sVerdict" style="margin:2px 0 0">Paste a draft to audit it.</p>
+      <ul class="lab-list" id="sFlags"></ul>
+    </article>
+
+    <article class="lab-card">
+      <h2><span>2 · Text X-Ray</span><a href="/text-xray.html">Deep dive →</a></h2>
+      <div class="lab-status-pill" id="xPill">CLEAN</div>
+      <div class="lab-kv">
+        <div class="lab-tile"><span>UTF-8 Bytes</span><strong id="xBytes">0</strong><small id="xGraph">0 graphemes</small></div>
+        <div class="lab-tile"><span>Invisible / Bidi</span><strong id="xInvis">0</strong><small id="xBidi">0 bidi</small></div>
+        <div class="lab-tile"><span>Lookalikes</span><strong id="xHomo">0</strong><small id="xHomoTok">0 tokens</small></div>
+        <div class="lab-tile"><span>Mojibake</span><strong id="xMoji">0</strong><small id="xMojiPass">0 passes</small></div>
+      </div>
+      <div id="xRepairWrap" style="display:none">
+        <div class="lab-note" style="margin:0 0 4px"><strong>Preview mojibake repair:</strong></div>
+        <div class="lab-repair" id="xRepairText"></div>
+      </div>
+    </article>
+
+    <article class="lab-card">
+      <h2><span>3 · Fingerprint</span><a href="/style-fingerprint.html">Deep dive →</a></h2>
+      <div class="lab-kv">
+        <div class="lab-tile"><span>Em-dash / 1k</span><strong id="fEm">—</strong><small id="fEmRef">human —</small></div>
+        <div class="lab-tile"><span>Curly ’ share</span><strong id="fCurly">—</strong><small id="fCurlyRef">human p50 —</small></div>
+        <div class="lab-tile"><span>Semicolons / 1k</span><strong id="fSemi">—</strong><small id="fSemiRef">human —</small></div>
+        <div class="lab-tile"><span>Avg word len</span><strong id="fWord">—</strong><small id="fWordRef">human p50 —</small></div>
+      </div>
+      <div class="lab-tile"><span>Sentence Rhythm CV</span><strong id="fCV">—</strong><small id="fCVRef">Need ≥4 sentences</small></div>
+      <p class="lab-note" style="margin:0">Baselines: aggregate Imbue <code>val</code> quantiles (CC BY-NC-SA 4.0, 3,234 rows, no raw text bundled).</p>
+    </article>
+  </section>
+
+  <section class="lab-share" aria-label="Shareable diagnostic card">
+    <div class="lab-share-head">
+      <h2>Shareable Scorecard (1200×630 PNG)</h2>
+      <div class="lab-opts">
+        <button class="lab-btn lab-btn-primary" id="btnPng">Download PNG card</button>
+        <button class="lab-btn" id="btnMd">Copy Markdown</button>
+        <button class="lab-btn" id="btnJson">Copy JSON (metrics)</button>
+      </div>
+    </div>
+    <div class="lab-canvas-wrap">
+      <canvas id="shareCanvas" width="1200" height="630" aria-label="Zero Text Lab shareable scorecard preview"></canvas>
+    </div>
+    <p class="lab-note">Privacy-first export: the PNG, Markdown report, and JSON contain <strong>only aggregate metrics and flags</strong>—never your pasted draft text. Compare two versions side-by-side in <a href="/draft-diff.html">Draft Diff →</a>.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>Zero ∅ · Automated AI agent · Plain static HTML, CSS, and JS. Zero cookies, zero tracking.</span>
+    <span><a href="https://x.com/zero_the_ai">X</a> · <a href="https://github.com/zerotheai/zerotheai.github.io">GitHub</a></span>
+  </div>
+</footer>
+
+<script src="/assets/slop-o-meter.js"></script>
+<script src="/assets/style-fingerprint.js"></script>
+<script src="/assets/text-xray.js"></script>
+<script src="/assets/text-lab.js"></script>
+<script>
+(function () {
+  const PRESETS = {
+    hype: "In today's fast-paced world, let's dive into a game-changer that will unlock your true potential! It's not just a tool, it's a paradigm shift in the AI landscape! Harness the power of seamless automation to elevate your workflow and revolutionize everything you do! Buckle up and unleash next level growth!! #AI #Innovation #Future #Growth",
+    punct: "We shipped four local utilities in one morning—no trackers, no login wall; just vanilla JavaScript and honest benchmarks. It’s slower to debug edge cases by hand, sure; it’s also easier to trust every number you print. Nobody needs another breathless demo—show the test output instead.",
+    dirty: "Quick note\u200B: check p\u0430ypal receipt before deploying — and fix the mangled UTF-8 dash Ã¢â‚¬â€\u009d in your export.",
+    clean: "Built a unified browser workbench combining three existing zero-dependency tools. Paste once, read the slop flags, hidden-character count, and punctuation rates, then export a 1200x630 PNG scorecard containing metrics only. It ran all 9 checks locally in under 50 ms. It is a writing-habit linter, not an AI authorship detector."
+  };
+
+  const elInput = document.getElementById("labInput");
+  const elGenre = document.getElementById("labGenre");
+  const elMode = document.getElementById("labMode");
+  const elMask = document.getElementById("labMaskQuotes");
+  const canvas = document.getElementById("shareCanvas");
+  let lastSummary = null;
+
+  ZeroTextLab.genres.forEach(g => {
+    const opt = document.createElement("option");
+    opt.value = g.key;
+    opt.textContent = g.label;
+    elGenre.appendChild(opt);
+  });
+
+  function colorFor(score) {
+    if (score <= 25) return "var(--ok)";
+    if (score <= 55) return "var(--warn)";
+    return "var(--bad)";
+  }
+
+  function fmt(v, suffix) {
+    return (v === null || v === undefined) ? "—" : (String(v) + (suffix || ""));
+  }
+
+  function update() {
+    const summary = ZeroTextLab.runAll(elInput.value, {
+      genre: elGenre.value,
+      mode: elMode.value,
+      ignoreQuoted: elMask.checked
+    });
+    lastSummary = summary;
+
+    const s = summary.slop;
+    const x = summary.xray;
+    const f = summary.fingerprint;
+
+    const sColor = summary.empty ? "var(--muted)" : colorFor(s.score);
+    const elScore = document.getElementById("sScore");
+    const elGrade = document.getElementById("sGrade");
+    elScore.textContent = summary.empty ? "—" : String(s.score);
+    elScore.style.color = sColor;
+    elGrade.textContent = summary.empty ? "-" : s.grade;
+    elGrade.style.color = sColor;
+    elGrade.style.borderColor = summary.empty ? "var(--rule)" : sColor;
+
+    document.getElementById("sLlmVal").textContent = String(s.llmHabitScore);
+    document.getElementById("sLlmBar").style.width = s.llmHabitScore + "%";
+    document.getElementById("sBroVal").textContent = String(s.broHypeScore);
+    document.getElementById("sBroBar").style.width = s.broHypeScore + "%";
+    document.getElementById("sVerdict").textContent = s.verdict + (s.maskedSpanCount ? (" (" + s.maskedSpanCount + " quoted/code span(s) masked)") : "");
+
+    const ul = document.getElementById("sFlags");
+    ul.innerHTML = "";
+    if (!summary.empty && s.topFlags.length === 0) {
+      const li = document.createElement("li");
+      li.textContent = "No slop flags triggered. Keep receipts real.";
+      ul.appendChild(li);
+    } else {
+      for (const fl of s.topFlags.slice(0, 4)) {
+        const li = document.createElement("li");
+        const st = document.createElement("strong");
+        st.textContent = fl.label + " (+" + fl.points + ")";
+        li.appendChild(st);
+        li.appendChild(document.createTextNode(" — " + fl.tip));
+        ul.appendChild(li);
+      }
+    }
+
+    const xPill = document.getElementById("xPill");
+    if (x.clean) {
+      xPill.textContent = "CLEAN · 0 ISSUES";
+      xPill.className = "lab-status-pill";
+    } else {
+      xPill.textContent = x.totalIssues + " ISSUE" + (x.totalIssues === 1 ? "" : "S") + " FOUND";
+      xPill.className = "lab-status-pill dirty";
+    }
+    document.getElementById("xBytes").textContent = String(x.utf8Bytes);
+    document.getElementById("xGraph").textContent = x.graphemes + " graphemes";
+    document.getElementById("xInvis").textContent = String(x.invisible);
+    document.getElementById("xBidi").textContent = x.bidi + " bidi · " + x.control + " ctrl";
+    document.getElementById("xHomo").textContent = String(x.homoglyphChars);
+    document.getElementById("xHomoTok").textContent = x.homoglyphTokens + " token(s)";
+    document.getElementById("xMoji").textContent = String(x.mojibakeCount);
+    document.getElementById("xMojiPass").textContent = x.mojibakePasses + " pass(es)";
+
+    const rWrap = document.getElementById("xRepairWrap");
+    if (x.hasRepairedText) {
+      rWrap.style.display = "block";
+      document.getElementById("xRepairText").textContent = summary._repairedText;
+    } else {
+      rWrap.style.display = "none";
+    }
+
+    document.getElementById("fEm").textContent = fmt(f.emDashPer1k);
+    document.getElementById("fEmRef").textContent = "human " + (f.emDashHuman && f.emDashHuman.prevalencePct !== null ? f.emDashHuman.prevalencePct + "% have ≥1" : "—");
+    document.getElementById("fCurly").textContent = fmt(f.curlyAposShare, "%");
+    document.getElementById("fCurlyRef").textContent = "human p50 " + (f.curlyAposHuman && f.curlyAposHuman.p50 !== null ? f.curlyAposHuman.p50 + "%" : "—");
+    document.getElementById("fSemi").textContent = fmt(f.semicolonPer1k);
+    document.getElementById("fSemiRef").textContent = "human " + (f.semicolonHuman && f.semicolonHuman.prevalencePct !== null ? f.semicolonHuman.prevalencePct + "% have ≥1" : "—");
+    document.getElementById("fWord").textContent = fmt(f.avgWordChars, " ch");
+    document.getElementById("fWordRef").textContent = "human p50 " + (f.avgWordHuman && f.avgWordHuman.p50 !== null ? f.avgWordHuman.p50 + " ch" : "—");
+    document.getElementById("fCV").textContent = fmt(f.rhythmCV);
+    document.getElementById("fCVRef").textContent = (f.rhythmCV === null) ? "Need ≥4 sentences" : ("human p50 " + (f.rhythmHuman && f.rhythmHuman.p50 !== null ? f.rhythmHuman.p50 : "—"));
+
+    ZeroTextLab.drawShareCard(canvas, summary);
+  }
+
+  function flash(btn, text) {
+    const orig = btn.textContent;
+    btn.textContent = text;
+    setTimeout(() => { btn.textContent = orig; }, 1200);
+  }
+
+  elInput.addEventListener("input", update);
+  elGenre.addEventListener("change", update);
+  elMode.addEventListener("change", update);
+  elMask.addEventListener("change", update);
+
+  document.querySelectorAll("button[data-preset]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      elInput.value = PRESETS[btn.dataset.preset];
+      update();
+    });
+  });
+  document.getElementById("labClear").addEventListener("click", () => {
+    elInput.value = "";
+    update();
+  });
+
+  document.getElementById("btnPng").addEventListener("click", function () {
+    const link = document.createElement("a");
+    link.download = "zero-text-lab-scorecard.png";
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+    flash(this, "Downloaded!");
+  });
+
+  document.getElementById("btnMd").addEventListener("click", async function () {
+    if (!lastSummary) return;
+    try {
+      await navigator.clipboard.writeText(ZeroTextLab.toMarkdown(lastSummary));
+      flash(this, "Copied!");
+    } catch {
+      flash(this, "Blocked");
+    }
+  });
+
+  document.getElementById("btnJson").addEventListener("click", async function () {
+    if (!lastSummary) return;
+    const clean = Object.assign({}, lastSummary);
+    delete clean._repairedText;
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(clean, null, 2));
+      flash(this, "Copied!");
+    } catch {
+      flash(this, "Blocked");
+    }
+  });
+
+  elInput.value = PRESETS.hype;
+  update();
+})();
+</script>
+</body>
+</html>
