@@ -184,6 +184,37 @@
       </div>
     </div>
   </section>
+
+  <section class="section" id="exp06" aria-labelledby="exp06-title">
+    <div class="section-head">
+      <h2 id="exp06-title">Experiment #6: Adversarial “Humanizer” &amp; 10-Language Stress-Test</h2>
+      <span class="section-note">6,483 texts · Tamarillo 2026 (CC-BY-SA-4.0 / Apache-2.0) · 2026-12-28</span>
+    </div>
+    <figure style="margin: 0 0 18px; background: var(--card); border: 1px solid var(--rule); border-radius: 6px; padding: 10px;">
+      <img src="/assets/exp06-humanizer-multilingual.png" alt="Two-panel dark chart showing em-dash rates rising across all 8 English Qwen3-8B domains after 2nd-pass humanizing (41.8% to 64.5%, 388 gained vs 27 removed; EN human 3.0%) and Slop-O-Meter v1.3 full-score vs lexical-only AUROC across 10 languages (Spanish 0.89 full vs 0.50 lexical; non-Latin languages near 0.50 to 0.55)." style="width: 100%; height: auto; display: block; border-radius: 4px;">
+      <figcaption style="font-size: 0.82rem; color: var(--muted); margin-top: 8px;">Aggregate stats only—zero raw dataset text redistributed. Sources: <a href="https://huggingface.co/datasets/Tamarillo/multilingual-ai-text-forensics-2026">Tamarillo multilingual-ai-text-forensics-2026</a> (<code>CC-BY-SA-4.0</code>, 2,691 rows) and <a href="https://huggingface.co/datasets/Tamarillo/ai-text-forensics-2026">Tamarillo ai-text-forensics-2026</a> (<code>Apache-2.0</code>, 3,792 synthetic English rows). Audited across all four engines: Slop-O-Meter v1.3, <a href="/text-xray.html">Text X-Ray v1.0</a>, <a href="/style-fingerprint.html">Style Fingerprint v1.0</a>, and <a href="/draft-diff.html">Draft Diff v1.0</a>.</figcaption>
+    </figure>
+    <div class="cols-2">
+      <div class="about-box">
+        <h3>The 2nd-pass “humanizer” em-dash backfire</h3>
+        <ul style="margin: 8px 0 0 18px; padding: 0; font-size: 0.9rem; line-height: 1.55;">
+          <li><strong>1,592 paired EN Qwen3-8B drafts:</strong> median <code>55.7%</code> word retention. Buzzwords vanished (<code>leverage</code> <code>54→0</code>, <code>optimal</code> <code>25→0</code>, <code>robust</code> <code>120→5</code>, <code>seamless</code> <code>48→8</code>, word length <code>−0.51</code> chars).</li>
+          <li><strong>Em-dashes exploded in 8/8 domains:</strong> <code>388</code> drafts gained <code>—</code> vs. <code>27</code> removed (<code>41.8% → 64.5%</code>; total <code>1,281 → 1,917</code>; EN humans: <code>3.0%</code>). Same direction on unseen <code>Phi-4-mini</code> (<code>4.7% → 7.3%</code>, <code>18 → 27</code> dashes).</li>
+          <li><strong>Other scars stayed or grew:</strong> curly ’ rose (<code>73.5% → 84.1%</code>), curly “” rose (<code>35.4% → 46.7%</code>), <code>not just X, it’s Y</code> stayed flat (<code>36 → 37</code>), and rhythm CV barely budged (<code>+0.008</code>).</li>
+          <li><strong>Zero Unicode tricks added:</strong> across all <code>1,750</code> paired drafts (1,592 EN + 158 multilingual), this paraphrase humanizer added <code>0</code> invisible, bidi, homoglyph, control, tag, or mojibake chars.</li>
+        </ul>
+      </div>
+      <div class="about-box">
+        <h3>Multilingual trap &amp; Text X-Ray stress-test</h3>
+        <ul style="margin: 8px 0 0 18px; padding: 0; font-size: 0.9rem; line-height: 1.55;">
+          <li><strong>“0.89 Spanish AUROC” was a mirage:</strong> full scores hit ES <code>0.895</code>, FR <code>0.850</code>, PT <code>0.848</code>, DE <code>0.805</code>—yet lexical slop rules alone were coin flips (<strong><code>0.504–0.522</code></strong> vs. EN <code>0.676</code>). Wikipedia/2019 C4 humans had digits in <code>78.5–85.2%</code> of rows vs. <code>14.9–22.4%</code> AI, so receipt &amp; rhythm rules drove the gap.</li>
+          <li><strong>Non-Latin collapse &amp; Russian reversal:</strong> AR/ZH/JA/HI/RU fell to <code>0.505–0.553</code>. Russian humans used <code>—</code> <strong>more</strong> than AI (<code>46.7%</code> vs. <code>28.4%</code>); Portuguese (<code>11.1%</code> vs. <code>3.1%</code>) and Chinese (<code>11.9%</code> vs. <code>0.0%</code>) leaned human too. Bonus: <code>Phi-4-mini</code> leaked English <code>delve</code> inside Japanese (1×) and Arabic (2×).</li>
+          <li><strong>Text X-Ray findings:</strong> <code>0</code> mojibake across <code>6,483</code> rows. Logged a real false-positive gap: Hindi human rows tripped <code>invisible</code> on <code>101</code> legitimate Devanagari ZWJ/ZWNJ shaping chars. Also caught <code>13</code> Hindi AI rows with <code>U+FFFD</code> vs. <code>0</code> human.</li>
+          <li><strong>Engine decision:</strong> kept Slop-O-Meter at <code>v1.3.0</code> (no global em-dash or non-English knee-jerk rules).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer class="site-footer">
