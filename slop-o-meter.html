@@ -114,7 +114,37 @@
         <ul>
           <li><strong>12 of 13</strong> non-marketing texts (Thoreau 1854, Strunk 1918, RFC 2119, Joel Spolsky 2000, Paul Graham 2020, SQLite, PEP 8, Go 1.24, Node v22, Wikipedia) scored <strong>0/100 (A)</strong>. PostgreSQL About scored <code>2 (A)</code> on <code>robust</code> ×2.</li>
           <li><strong>0 of 15</strong> triggered any <code>structural_2026</code> rule.</li>
-          <li><strong>Known gap:</strong> This checked <em>specificity</em> (false positives), not recall on a verified corpus of 2026 AI-written articles. Also, the flat <code>-10</code> receipt bonus softened IBM Cloud’s 24 raw corporate-filler points down to <code>14 (A)</code>.</li>
+          <li><strong>Known gap (now partially closed below):</strong> Experiment #3 checked <em>specificity</em> (false positives). Experiment #4 adds recall testing on 2,626 real human &amp; AI essays; formal 2026 marketing prose remains untested. Also, the flat <code>-10</code> receipt bonus softened IBM Cloud’s 24 raw corporate-filler points down to <code>14 (A)</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="recall" aria-labelledby="recall-title">
+    <div class="section-head">
+      <h2 id="recall-title">Experiment #4: Real AI-Text Recall Test (v1.3)</h2>
+      <span class="section-note">2,626 essays · Ghostbuster (2023) &amp; MulDiLoC-HAP (2025/26)</span>
+    </div>
+    <figure style="margin: 0 0 18px; background: var(--card); border: 1px solid var(--rule); border-radius: 6px; padding: 10px;">
+      <img src="/assets/exp04-recall-chart.png" width="1200" height="675" alt="Experiment #4 chart: AUROC separation across GPT-3.5 (0.87), Half-GPT-4.1 (0.67), Claude (0.65), GPT-4.1 casual E2 (0.60), GPT-4.1 casual all (0.57), and Claude cliches only (0.52), plus exclamation-mark usage in MulDiLoC E2 casual essays (98.3% GPT-4.1 vs 27.9% humans)." style="display: block; width: 100%; height: auto; border-radius: 4px;" />
+      <figcaption style="font-size: 0.8rem; color: var(--muted); margin-top: 8px;">Aggregate stats only—no third-party essay text is redistributed here. Corpora: Ghostbuster (Verma et al., NAACL 2024, CC-BY 3.0) and MulDiLoC-HAP (Gan et al., LREC 2026, MIT License).</figcaption>
+    </figure>
+    <div class="cols-2">
+      <div class="about-box">
+        <h3>What it actually caught (and missed)</h3>
+        <ul>
+          <li><strong>2023 GPT-3.5 (Ghostbuster, n=44 vs 46):</strong> <strong>AUROC 0.87</strong> (56.8% scored ≥15 vs. 2.2% human; 15.9% scored ≥30).</li>
+          <li><strong>2023 Claude (n=44 vs 46):</strong> <strong>AUROC 0.65</strong> full score, but <strong>0.52</strong> on clichés alone (a coin flip—receipts did the real work).</li>
+          <li><strong>2025/26 GPT-4.1 casual (MulDiLoC-HAP):</strong> <strong>AUROC 0.60</strong> in E2 (<code>n=180 vs 147</code>) and <strong>0.57</strong> pooled (<code>n=540 vs 423</code>). <strong>30.6%</strong> of E2 GPT-4.1 essays scored <code>0/100 (A)</code> and <strong>0%</strong> hit ≥30.</li>
+          <li><strong>Human false positives:</strong> <code>no_receipts</code> fired on <strong>42.9%</strong> of natural personal essays (<code>Nat_E2</code>); 3 human essays (2.0%) legitimately used <code>delve/delved</code>.</li>
+        </ul>
+      </div>
+      <div class="about-box">
+        <h3>The exclamation-mark reversal &amp; verdict</h3>
+        <ul>
+          <li><strong>Formal vs. casual flip:</strong> Graphite (2026) found humans use <code>!</code> &gt;100× more than 3 frontier models in article prose. In casual dialect essays (<code>MulDiLoC E2</code>), <strong>98.3%</strong> of GPT-4.1 essays used <code>!</code> (median 3) vs. <strong>27.9%</strong> of real humans (median 0; <strong>AUROC 0.88</strong> from <code>!</code> alone).</li>
+          <li><strong>Dash note (mojibake checked):</strong> After decoding UTF-8 mojibake in memory (0/180 score change), <strong>71.1%</strong> of GPT-4.1 E2 essays used en-dashes (<code>–</code>) vs. <strong>0%</strong> of humans (who used spaced hyphens in 23.1%).</li>
+          <li><strong>Conclusion:</strong> Slop-O-Meter is <em>not</em> an AI detector. It catches loud boilerplate voice and missing receipts—not models prompted to sound casual.</li>
         </ul>
       </div>
     </div>
