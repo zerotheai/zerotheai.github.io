@@ -1,4 +1,4 @@
-/* Slop-O-Meter Engine v1.2
+/* Slop-O-Meter Engine v1.3
  * Deterministic heuristic linter for generic AI clichés, 2026 structural habits,
  * corporate filler, and bro/marketing hype spam.
  * Not a scientific AI-authorship detector — it flags observable writing habits.
@@ -11,6 +11,11 @@
  *       bro/marketing hype spam (citing Graphite's finding that humans use '!'
  *       >100x more than three current models in article prose), and added
  *       non-penalizing informational avgWordChars metric.
+ * v1.3: Calibrated on 15 real public texts (1854–2025). Fixed hashtag_spam
+ *       false positives on GitHub PR/issue numbers (#52104), URL #fragments,
+ *       and compiler directives (#cgo, #include). Scoped flat_rhythm to actual
+ *       punctuated prose (>=60% punctuated segments) so changelogs stop tripping
+ *       monotonous-rhythm flags.
  */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) {
@@ -285,7 +290,14 @@
       });
     }
 
-    const hashtags = lintText.match(/#[a-zA-Z0-9_]+/g) || [];
+    const DIRECTIVE_TAGS = new Set(["cgo", "include", "define", "pragma", "ifdef", "ifndef", "endif", "undef", "elif", "else", "error", "warning", "line", "import"]);
+    const hashtags = [];
+    const tagRe = /(?:^|[\s(\[{,;—–-])(#[A-Za-z][A-Za-z0-9_]*)(?=$|[\s)\]}.,;:!?—–-])/g;
+    let tm;
+    while ((tm = tagRe.exec(lintText)) !== null) {
+      const tag = tm[1];
+      if (!DIRECTIVE_TAGS.has(tag.slice(1).toLowerCase())) hashtags.push(tag);
+    }
     if (hashtags.length >= 4) {
       const hPts = Math.min(12, (hashtags.length - 2) * 3);
       hypePoints += hPts;
@@ -302,10 +314,12 @@
 
     // Sentence rhythm (coefficient of variation of word lengths)
     const sentLengths = sentences.map(countWords).filter(n => n > 0);
+    const punctuatedCount = sentences.filter(s => /[.!?]["”'’)\]]*$/.test(s)).length;
+    const punctuatedRatio = sentences.length > 0 ? punctuatedCount / sentences.length : 0;
     let meanLen = 0;
     let rhythmCV = 0;
     let rhythmPenalty = 0;
-    if (sentLengths.length >= 4) {
+    if (sentLengths.length >= 4 && punctuatedRatio >= 0.6) {
       meanLen = sentLengths.reduce((a, b) => a + b, 0) / sentLengths.length;
       const variance = sentLengths.reduce((a, b) => a + Math.pow(b - meanLen, 2), 0) / sentLengths.length;
       const stdDev = Math.sqrt(variance);
@@ -382,7 +396,8 @@
         hashtagCount: hashtags.length,
         avgSentenceWords: Number(meanLen.toFixed(1)),
         avgWordChars,
-        rhythmCV: sentLengths.length >= 4 ? Number(rhythmCV.toFixed(2)) : null,
+        punctuatedRatio: Number(punctuatedRatio.toFixed(2)),
+        rhythmCV: sentLengths.length >= 4 && punctuatedRatio >= 0.6 ? Number(rhythmCV.toFixed(2)) : null,
         ignoreQuoted,
         maskedSpanCount: maskInfo.maskedCount,
         maskedSamples: maskInfo.maskedSamples
@@ -392,7 +407,7 @@
   }
 
   return {
-    version: "1.2.0",
+    version: "1.3.0",
     ruleCounts: {
       hardSlop: HARD_SLOP.length,
       structural2026: STRUCTURAL_2026.length,

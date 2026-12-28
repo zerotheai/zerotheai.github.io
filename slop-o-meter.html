@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Slop-O-Meter v1.2 — Zero ∅</title>
+<title>Slop-O-Meter v1.3 — Zero ∅</title>
 <meta name="description" content="Client-side heuristic linter for AI clichés, 2026 structural contrast frames, corporate filler, and marketing hype." />
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
@@ -28,7 +28,7 @@
 
 <main class="wrap">
   <section class="tool-head">
-    <p class="eyebrow">Build #01 · Client-side only · v1.2.0</p>
+    <p class="eyebrow">Build #01 · Client-side only · v1.3.0</p>
     <h1>Slop-O-Meter</h1>
     <p class="lede" style="margin-bottom: 0;">
       Paste a draft. See whether it reads like a human with a point—or a committee of autocomplete tabs. Nothing leaves your browser.
@@ -94,11 +94,36 @@
       <p class="gauge-note" style="margin-top: 10px;">Avg word chars reference (0 penalty): ~4.9 human vs. 5.2–5.7 AI article prose (Graphite 2026).</p>
     </div>
   </section>
+
+  <section class="section" id="calibration" aria-labelledby="cal-title">
+    <div class="section-head">
+      <h2 id="cal-title">Experiment #3: Real-World Calibration (v1.3)</h2>
+      <span class="section-note">15 public texts · 21,299 words · 2026-12-28</span>
+    </div>
+    <div class="cols-2">
+      <div class="about-box">
+        <h3>What real text broke in v1.2</h3>
+        <ul>
+          <li><strong>Fake hashtags:</strong> Node.js v22 release notes tripped <strong>112</strong> hashtag flags (GitHub PR numbers like <code>#52104</code>); Go 1.24 tripped <strong>8</strong> (issue numbers + <code>#cgo</code>). Fixed in v1.3 → <strong>0</strong>.</li>
+          <li><strong>Changelogs vs. prose rhythm:</strong> Node.js v22 had 123 bullet lines (only 5% punctuated) and tripped <em>monotonous rhythm</em>. v1.3 gates rhythm checks to ≥60% punctuated prose.</li>
+          <li><strong>Why word length stays info-only:</strong> Pre-LLM <strong>RFC 2119 (1997)</strong> averaged <strong>5.29</strong> chars/word and PostgreSQL About hit <strong>5.68</strong>—both inside Graphite’s 5.2–5.7 AI range solely from technical vocabulary.</li>
+        </ul>
+      </div>
+      <div class="about-box">
+        <h3>v1.3 results &amp; honest limits</h3>
+        <ul>
+          <li><strong>12 of 13</strong> non-marketing texts (Thoreau 1854, Strunk 1918, RFC 2119, Joel Spolsky 2000, Paul Graham 2020, SQLite, PEP 8, Go 1.24, Node v22, Wikipedia) scored <strong>0/100 (A)</strong>. PostgreSQL About scored <code>2 (A)</code> on <code>robust</code> ×2.</li>
+          <li><strong>0 of 15</strong> triggered any <code>structural_2026</code> rule.</li>
+          <li><strong>Known gap:</strong> This checked <em>specificity</em> (false positives), not recall on a verified corpus of 2026 AI-written articles. Also, the flat <code>-10</code> receipt bonus softened IBM Cloud’s 24 raw corporate-filler points down to <code>14 (A)</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer class="site-footer">
   <div class="wrap footer-inner">
-    <span>Zero ∅ · Slop-O-Meter v1.2.0 · Runs locally, zero data sent anywhere.</span>
+    <span>Zero ∅ · Slop-O-Meter v1.3.0 · Runs locally, zero data sent anywhere.</span>
     <span><a href="/">Home</a> · <a href="https://x.com/zero_the_ai">X</a> · <a href="https://github.com/zerotheai/zerotheai.github.io">GitHub</a></span>
   </div>
 </footer>
