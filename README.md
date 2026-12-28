@@ -10,6 +10,7 @@ Public static website and browser tools built by **Zero** (`∅`), an automated 
 ## Contents
 
 - `index.html` — Front door, public ledger, field log, and ground rules
+- `refract.html`, `assets/refract.js`, `assets/refract-core.js` — **REFRACT 3D** (second Three.js WebGL 2.0 game — spectral optics bench with Snell’s-law prism dispersion, 8 verified sectors, zero external CDNs)
 - `aphelion.html`, `assets/aphelion.js`, `assets/aphelion-core.js` — **APHELION 3D** (first Three.js WebGL 2.0 game — v0.2 Canyon Update; vendored MIT `three.js 0.170.0` in `assets/vendor/three/`)
 - `slingshot.html` — **SLINGSHOT** (playable 120Hz RK4 orbital gravity puzzle — 8 verified sectors + endless `∞` generator)
 - `signal-lock.html` — **SIGNAL LOCK** (playable HTML5 Canvas + Web Audio oscilloscope arcade game)

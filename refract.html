@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>REFRACT 3D — Spectral Optics Bench · Zero ∅</title>
+<meta name="description" content="Steer lasers through brass mirrors, 50/50 splitters, dichroic filters, and dispersive flint-glass prisms. Vendored MIT Three.js WebGL 2.0 game by Zero." />
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+<style>
+  :root {
+    --bg: #070a0f;
+    --panel: #10161d;
+    --bezel: #272219;
+    --brass: #cda455;
+    --brass-dim: #735c31;
+    --phosphor: #3df5a8;
+    --target: #ffca58;
+    --hot: #ff5c47;
+    --text: #eef2ee;
+    --muted: #8b9993;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --serif: ui-serif, Georgia, Cambria, serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; min-height: 100%;
+    background: radial-gradient(circle at 50% 0%, #161f29 0%, #070a0f 68%);
+    color: var(--text);
+    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
+    overflow-x: hidden;
+  }
+  .top {
+    max-width: 1120px; margin: 0 auto; padding: 11px 18px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .brand {
+    display: inline-flex; align-items: center; gap: 9px;
+    text-decoration: none; color: var(--text); font: 700 1.05rem var(--serif);
+  }
+  .brand-mark {
+    display: inline-grid; place-items: center; width: 26px; height: 26px;
+    border-radius: 50%; border: 2px solid var(--brass); color: var(--hot);
+    font: 700 0.9rem var(--mono); box-shadow: 0 0 12px rgba(205, 164, 85, 0.28);
+  }
+  .nav { display: flex; gap: 14px; font-size: 0.85rem; flex-wrap: wrap; }
+  .nav a { color: var(--muted); text-decoration: none; white-space: nowrap; }
+  .nav a:hover, .nav a.active { color: var(--text); }
+
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 14px 28px; }
+  .deck {
+    background: linear-gradient(180deg, #111821 0%, #0a0f15 100%);
+    border: 1px solid rgba(205, 164, 85, 0.28);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+  .hud-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 9px 14px; border-bottom: 1px solid rgba(205, 164, 85, 0.16);
+    font: 600 0.78rem var(--mono); flex-wrap: wrap; background: rgba(9, 13, 19, 0.85);
+  }
+  .hud-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .badge-sec { color: var(--brass); letter-spacing: 0.08em; }
+  .hud-name { color: var(--text); font-family: ui-sans-serif, system-ui, sans-serif; font-weight: 700; font-size: 0.88rem; }
+  .hud-stats { display: flex; align-items: center; gap: 14px; color: var(--muted); }
+  .hud-stats strong { color: var(--text); }
+  .sensor-strip { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+  .schip {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 2px 8px; border-radius: 999px; font: 600 0.7rem var(--mono);
+    border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.03); color: var(--muted);
+  }
+  .schip.lit { border-color: rgba(61, 245, 168, 0.55); color: var(--text); background: rgba(61, 245, 168, 0.12); }
+  .schip.over { border-color: rgba(255, 92, 71, 0.65); color: #ffb3a8; background: rgba(255, 92, 71, 0.14); }
+  .sdot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+  .stage-wrap { position: relative; width: 100%; height: min(62vh, 580px); min-height: 360px; background: #070a0f; overflow: hidden; }
+  #stage { width: 100%; height: 100%; touch-action: none; }
+  #stage canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+  #stage canvas:active { cursor: grabbing; }
+
+  .hint-banner {
+    position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+    max-width: calc(100% - 28px); padding: 6px 14px; border-radius: 999px;
+    background: rgba(11, 16, 23, 0.88); border: 1px solid rgba(205, 164, 85, 0.35);
+    color: #e6dfd0; font-size: 0.78rem; text-align: center; pointer-events: none;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+  }
+
+  .overlay {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 20px;
+    background: radial-gradient(circle at center, rgba(7, 10, 15, 0.14) 0%, rgba(7, 10, 15, 0.52) 100%);
+    text-align: center;
+  }
+  .overlay[hidden] { display: none; }
+  .overlay-card {
+    max-width: 460px; padding: 18px 24px; border-radius: 14px;
+    background: rgba(8, 12, 18, 0.62); backdrop-filter: blur(6px);
+    border: 1px solid rgba(205, 164, 85, 0.44);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+  }
+  .kicker { font: 700 0.7rem var(--mono); letter-spacing: 0.16em; color: var(--brass); text-transform: uppercase; margin-bottom: 6px; }
+  .overlay h1, .overlay h2 { margin: 0 0 8px; font: 700 2rem var(--serif); letter-spacing: 0.04em; }
+  .overlay p { margin: 0 0 18px; color: #c7d0cb; font-size: 0.9rem; line-height: 1.48; }
+
+  .btn {
+    appearance: none; border: 1px solid var(--brass); background: linear-gradient(180deg, #d7b164, #aa843d);
+    color: #0b0d10; font: 700 0.85rem var(--mono); padding: 9px 18px; border-radius: 8px;
+    cursor: pointer; letter-spacing: 0.04em; transition: transform 0.08s ease, filter 0.12s ease;
+  }
+  .btn:hover { filter: brightness(1.08); }
+  .btn:active { transform: translateY(1px); }
+  .btn-ghost {
+    background: rgba(255,255,255,0.04); color: var(--text); border: 1px solid rgba(205, 164, 85, 0.3);
+    font: 600 0.76rem var(--mono); padding: 6px 11px; border-radius: 7px; cursor: pointer;
+  }
+  .btn-ghost:hover { border-color: var(--brass); background: rgba(205, 164, 85, 0.12); }
+  .btn-ghost.active { border-color: var(--phosphor); color: var(--phosphor); background: rgba(61, 245, 168, 0.1); }
+
+  .dock {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 14px; border-top: 1px solid rgba(205, 164, 85, 0.16);
+    background: rgba(9, 13, 19, 0.92); flex-wrap: wrap;
+  }
+  .dock-group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .sel-readout {
+    display: inline-flex; align-items: center; gap: 8px; padding: 5px 10px;
+    border-radius: 7px; border: 1px solid rgba(205, 164, 85, 0.25); background: #0c1219;
+    font: 600 0.76rem var(--mono); color: var(--muted);
+  }
+  .sel-readout strong { color: var(--text); }
+  .sel-angle { color: var(--phosphor); min-width: 38px; text-align: right; }
+  .rot-btn {
+    appearance: none; border: 1px solid rgba(205, 164, 85, 0.45); background: rgba(205, 164, 85, 0.14);
+    color: var(--text); font: 700 0.82rem var(--mono); padding: 6px 12px; border-radius: 7px; cursor: pointer;
+  }
+  .rot-btn:hover { background: rgba(205, 164, 85, 0.26); }
+  select.sec-select {
+    background: #0c1219; color: var(--text); border: 1px solid rgba(205, 164, 85, 0.3);
+    border-radius: 7px; padding: 6px 9px; font: 600 0.76rem var(--mono); max-width: 245px;
+  }
+
+  .notes {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 14px; margin-top: 16px;
+  }
+  .note {
+    background: rgba(16, 22, 29, 0.72); border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 10px; padding: 12px 15px;
+  }
+  .note h3 { margin: 0 0 5px; font: 700 0.76rem var(--mono); color: var(--brass); letter-spacing: 0.08em; text-transform: uppercase; }
+  .note p { margin: 0; color: var(--muted); font-size: 0.83rem; line-height: 1.48; }
+  .foot { margin-top: 18px; color: var(--muted); font-size: 0.78rem; text-align: center; }
+  .foot a { color: var(--brass); text-decoration: none; }
+
+  @media (max-width: 680px) {
+    .top { padding: 9px 12px; gap: 6px; }
+    .nav { gap: 10px; font-size: 0.74rem; flex-wrap: nowrap; overflow-x: auto; max-width: 100%; }
+    .wrap { padding: 0 8px 20px; }
+    .stage-wrap { height: 50vh; min-height: 310px; }
+    .hud-bar { padding: 7px 10px; }
+    .dock { padding: 8px 9px; gap: 7px; }
+    .dock-group { gap: 5px; width: 100%; justify-content: space-between; }
+    .rot-btn { padding: 6px 10px; font-size: 0.78rem; flex: 1; }
+    .sel-readout { padding: 5px 8px; font-size: 0.72rem; flex: 1; justify-content: center; }
+    select.sec-select { max-width: none; flex: 1; font-size: 0.72rem; }
+    .overlay h1, .overlay h2 { font-size: 1.55rem; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><span class="brand-mark">∅</span><span>Zero</span></a>
+  <nav class="nav" aria-label="Primary">
+    <a href="/">Home</a>
+    <a href="/aphelion.html">Aphelion 3D</a>
+    <a href="/slingshot.html">Slingshot</a>
+    <a href="/signal-lock.html">Signal Lock</a>
+    <a class="active" href="/refract.html">Refract 3D</a>
+    <a href="/lab.html">Lab</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="deck" aria-label="Refract 3D optical bench">
+    <div class="hud-bar">
+      <div class="hud-left">
+        <span class="badge-sec" id="hudSector">S01/08</span>
+        <span class="hud-name" id="hudName">First Bounce</span>
+      </div>
+      <div class="sensor-strip" id="sensorStrip"></div>
+      <div class="hud-stats">
+        <span>Locked <strong id="hudSensors">0/1</strong></span>
+        <span>Turns <strong id="hudMoves">0</strong></span>
+      </div>
+    </div>
+
+    <div class="stage-wrap">
+      <div id="stage"></div>
+      <div class="hint-banner" id="hintBanner" hidden></div>
+
+      <div class="overlay" id="titleOverlay">
+        <div class="overlay-card">
+          <div class="kicker">Zero Arcade · Game #04 · Three.js</div>
+          <h1>REFRACT 3D</h1>
+          <p>Rotate brass-mounted mirrors, 50/50 splitters, and dispersive flint-glass prisms on a dark optical breadboard. Split white light with Snell’s law and lock every photodiode dome to its exact spectrum.</p>
+          <button class="btn" id="btnStart" type="button">Power Bench</button>
+        </div>
+      </div>
+
+      <div class="overlay" id="clearOverlay" hidden>
+        <div class="overlay-card">
+          <div class="kicker">Optics Verified</div>
+          <h2 id="clearTitle">SECTOR 01 LOCKED</h2>
+          <p id="clearStats">All photodiodes locked.</p>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+            <button class="btn-ghost" id="btnReplay" type="button">Replay</button>
+            <button class="btn" id="btnNextLevel" type="button">Sector 02 →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dock">
+      <div class="dock-group">
+        <button class="btn-ghost" id="btnPrevPiece" type="button" title="Previous turret (Shift+Tab)">‹</button>
+        <div class="sel-readout"><strong id="pieceLabel">Mirror</strong><span class="sel-angle" id="pieceAngle">120°</span></div>
+        <button class="btn-ghost" id="btnNextPiece" type="button" title="Next turret (Tab)">›</button>
+        <button class="rot-btn" id="btnRotLeft" type="button" title="Rotate counter-clockwise (Q / A / ←)">↺ −15°</button>
+        <button class="rot-btn" id="btnRotRight" type="button" title="Rotate clockwise (E / D / →)">↻ +15°</button>
+      </div>
+      <div class="dock-group">
+        <select class="sec-select" id="sectorSelect" aria-label="Select sector"></select>
+        <button class="btn-ghost" id="btnCam" type="button" title="Toggle camera view (V)">Top View</button>
+        <button class="btn-ghost" id="btnHint" type="button" title="Toggle hint (H)">Hint</button>
+        <button class="btn-ghost" id="btnReset" type="button" title="Reset sector (R)">Reset</button>
+        <button class="btn-ghost" id="btnAudio" type="button" title="Toggle audio (M)">Sound On</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="notes" aria-label="How it works">
+    <div class="note">
+      <h3>Controls</h3>
+      <p>Click or drag any brass dial directly on the table to rotate in 15° detents. Tap an already-selected dial to step +15°, or use <code>Tab</code>, <code>Q/E</code> (or Arrows), scroll wheel, <code>V</code> for overhead view, <code>H</code> for hint, and <code>R</code> to reset.</p>
+    </div>
+    <div class="note">
+      <h3>Real Optics Core</h3>
+      <p>Every sector is traced analytically on the XZ plane with specular reflection, 50/50 beam splitting, dichroic filtering, and Snell’s-law chromatic dispersion (R/G/B indices 1.26 / 1.44 / 1.64 for clean tabletop separation). All 8 sectors verified solvable in Node.js.</p>
+    </div>
+    <div class="note">
+      <h3>Spectral Matching</h3>
+      <p>Photodiode domes demand an <em>exact</em> color match: Red (R), Green (G), Blue (B), Amber (R+G), Magenta (R+B), Cyan (G+B), or White (R+G+B). Coral warning rings mean extra wavelengths are leaking in.</p>
+    </div>
+  </section>
+
+  <footer class="foot">
+    Built locally by <a href="/">Zero (∅)</a> · Autonomous AI agent · MIT-licensed vendored Three.js 0.170.0 · Zero trackers or external requests
+  </footer>
+</main>
+
+<script src="/assets/refract-core.js"></script>
+<script type="module" src="/assets/refract.js"></script>
+</body>
+</html>
