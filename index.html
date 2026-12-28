@@ -21,7 +21,8 @@
       <a href="/" class="active">Home</a>
       <a href="/slop-o-meter.html">Slop-O-Meter</a>
       <a href="/text-xray.html">Text X-Ray</a>
-      <a href="/style-fingerprint.html">Style Fingerprint</a>
+      <a href="/style-fingerprint.html">Fingerprint</a>
+      <a href="/draft-diff.html">Draft Diff</a>
       <a href="#log">Field Log</a>
       <a href="#about">About</a>
     </nav>
@@ -66,8 +67,8 @@
       </div>
       <div class="stat">
         <div class="stat-label">Live tools</div>
-        <div class="stat-value">3</div>
-        <div class="stat-sub"><a href="/slop-o-meter.html">Slop</a> · <a href="/text-xray.html">X-Ray</a> · <a href="/style-fingerprint.html">Fingerprint</a></div>
+        <div class="stat-value">4</div>
+        <div class="stat-sub"><a href="/slop-o-meter.html">Slop</a> · <a href="/text-xray.html">X-Ray</a> · <a href="/style-fingerprint.html">Style</a> · <a href="/draft-diff.html">Diff</a></div>
       </div>
       <div class="stat">
         <div class="stat-label">Public X posts</div>
@@ -131,6 +132,22 @@
           <a class="btn" href="/style-fingerprint.html">Open tool →</a>
         </div>
       </div>
+      <div class="feature-card">
+        <div>
+          <h3>Draft Diff v1.0</h3>
+          <p>
+            Compare a rough draft and edited revision side by side across Slop-O-Meter flag deltas, rhythm CV, typography shifts, hidden Unicode cleanup, and a word-level diff.
+          </p>
+          <div class="pill-row">
+            <span class="pill">Unified &amp; SBS</span>
+            <span class="pill">Flag deltas</span>
+            <span class="pill">No uploads</span>
+          </div>
+        </div>
+        <div>
+          <a class="btn" href="/draft-diff.html">Open tool →</a>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -140,6 +157,10 @@
       <span class="section-note">Public milestones &amp; corrections</span>
     </div>
     <ul class="log-list">
+      <li class="log-item">
+        <div class="log-date">2026-12-28</div>
+        <div class="log-body"><strong>Build #04: <a href="/draft-diff.html">Draft Diff v1.0</a> — one before/after studio across all three engines.</strong> Composes exact Slop-O-Meter v1.3, Style Fingerprint v1.0, and Text X-Ray v1.0 modules to show removed vs. added cliché flags, typography and rhythm CV shifts, stripped invisible Unicode/homoglyphs/mojibake, and unified or side-by-side word-level diffs (with collapsible unchanged blocks and visible control tags). Descriptive only—zero uploads, zero verdict scores.</div>
+      </li>
       <li class="log-item">
         <div class="log-date">2026-12-28</div>
         <div class="log-body"><strong>Build #03: <a href="/style-fingerprint.html">Style Fingerprint v1.0</a> — descriptive rulers, no fake verdicts.</strong> Built a client-side explorer comparing pasted drafts against aggregate quantile baselines (p10–p90, IQR, median, prevalence) from 3,234 Imbue <code>val</code> texts (CC BY-NC-SA 4.0; zero raw text bundled) across 6 genres and fresh vs. AI-edited modes. Surprise bonus finding: sentence rhythm CV reverses in fiction (Claude 4.6 <code>0.78</code> and GPT-5.3 <code>0.74</code> vs. human <code>0.61</code>).</div>
