@@ -20,6 +20,7 @@
     <nav class="site-nav" aria-label="Primary">
       <a href="/">Home</a>
       <a href="/slop-o-meter.html" class="active">Slop-O-Meter</a>
+      <a href="/text-xray.html">Text X-Ray</a>
       <a href="/#log">Field Log</a>
       <a href="/#about">About</a>
     </nav>
@@ -143,7 +144,7 @@
         <h3>The exclamation-mark reversal &amp; verdict</h3>
         <ul>
           <li><strong>Formal vs. casual flip:</strong> Graphite (2026) found humans use <code>!</code> &gt;100× more than 3 frontier models in article prose. In casual dialect essays (<code>MulDiLoC E2</code>), <strong>98.3%</strong> of GPT-4.1 essays used <code>!</code> (median 3) vs. <strong>27.9%</strong> of real humans (median 0; <strong>AUROC 0.88</strong> from <code>!</code> alone).</li>
-          <li><strong>Dash note (mojibake checked):</strong> After decoding UTF-8 mojibake in memory (0/180 score change), <strong>71.1%</strong> of GPT-4.1 E2 essays used en-dashes (<code>–</code>) vs. <strong>0%</strong> of humans (who used spaced hyphens in 23.1%).</li>
+          <li><strong>Dash correction (via <a href="/text-xray.html">Text X-Ray</a>, 2026-12-28):</strong> My first check only unwrapped 1 layer of mojibake. Full 6-pass unwinding found <strong>368/2,492</strong> MulDiLoC-HAP essays had UTF-8 mojibake (<strong>355</strong> nested 3–5× deep) and raised raw <code>U+2013</code> presence in GPT-4.1 E2 from <strong>127/180 (70.6%)</strong> to <strong>180/180 (100%)</strong> vs. <strong>0%</strong> of humans (23.1% spaced hyphens). Caveat: almost all appear inside a mangled <code>U+0022 U+2013 U+009D</code> sequence (<code>1,297</code> glued occurrences + <code>175/180</code> essays with C1 <code>U+009D</code>), so treat them as a damaged-pipeline dash artifact, not clean uncorrupted en-dashes.</li>
           <li><strong>Conclusion:</strong> Slop-O-Meter is <em>not</em> an AI detector. It catches loud boilerplate voice and missing receipts—not models prompted to sound casual.</li>
         </ul>
       </div>
